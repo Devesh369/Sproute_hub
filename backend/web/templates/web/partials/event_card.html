@@ -1,0 +1,11 @@
+<div class="bg-white rounded-2xl border border-cream-dark p-5 shadow-sm flex flex-col justify-between gap-3">
+  <div>
+    <span class="inline-block px-2.5 py-1 rounded-md text-xs font-semibold bg-terracotta-dark text-white">{{ date_label|default:"Sat, 20 Dec" }}</span>
+    <h3 class="font-display text-lg font-bold text-charcoal mt-3">{{ title|default:"Courtyard Acoustic Evening" }}</h3>
+    <p class="text-sm text-charcoal-muted mt-1">{{ description|default:"Live indie acoustic set under the neem tree with seasonal tapas and pour-overs." }}</p>
+  </div>
+  <div class="flex items-center justify-between pt-2 border-t border-cream-dark text-xs">
+    <span class="font-medium text-charcoal-muted">{{ seats|default:"18 seats left" }}</span>
+    <a href="{% url 'web:contact' %}#book" class="font-semibold text-leaf hover:underline">Reserve spot &rarr;</a>
+  </div>
+</div>

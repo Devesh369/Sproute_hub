@@ -1,0 +1,16 @@
+# Python & Django
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.pytest_cache/
+backend/staticfiles/
+backend/media/
+
+# Node / Tailwind
+node_modules/
+
+# Environment & IDE
+.env
+.env.*
+.DS_Store

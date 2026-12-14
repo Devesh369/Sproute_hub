@@ -1,0 +1,36 @@
+{% extends "webadmin/base.html" %}
+{% block header_title %}Audit Logs{% endblock %}
+{% block content %}
+<div class="bg-white rounded-2xl border border-cream-dark p-5 space-y-4">
+  <form method="get" class="flex flex-wrap gap-2">
+    <select name="action" class="px-3 py-1.5 rounded-lg border border-cream-dark text-sm bg-white">
+      <option value="">All Actions</option>
+      <option value="create" {% if action_filter == 'create' %}selected{% endif %}>Create</option>
+      <option value="update" {% if action_filter == 'update' %}selected{% endif %}>Update</option>
+      <option value="delete" {% if action_filter == 'delete' %}selected{% endif %}>Delete</option>
+    </select>
+    <input type="text" name="model" value="{{ model_filter }}" placeholder="Filter model (e.g. accounts.user)" class="px-3 py-1.5 rounded-lg border border-cream-dark text-sm">
+    <button type="submit" class="px-3 py-1.5 rounded-lg bg-leaf text-white text-sm font-semibold">Filter</button>
+  </form>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-xs text-left">
+      <thead class="border-b border-cream-dark uppercase text-charcoal-muted">
+        <tr><th class="py-2">Time</th><th class="py-2">Actor</th><th class="py-2">Action</th><th class="py-2">Model</th><th class="py-2">ID</th><th class="py-2">IP</th></tr>
+      </thead>
+      <tbody class="divide-y divide-cream-dark">
+        {% for log in page_obj %}
+          <tr>
+            <td class="py-2">{{ log.created_at }}</td>
+            <td class="py-2">{{ log.actor|default:"System" }}</td>
+            <td class="py-2 font-semibold uppercase">{{ log.action }}</td>
+            <td class="py-2">{{ log.model }}</td>
+            <td class="py-2">{{ log.object_id }}</td>
+            <td class="py-2">{{ log.ip|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

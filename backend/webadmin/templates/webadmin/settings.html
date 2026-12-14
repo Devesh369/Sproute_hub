@@ -1,0 +1,77 @@
+{% extends "webadmin/base.html" %}
+{% block header_title %}Cafe Settings{% endblock %}
+{% block content %}
+<div class="grid lg:grid-cols-3 gap-6">
+  <form method="post" class="lg:col-span-2 bg-white rounded-2xl border border-cream-dark p-6 space-y-5">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save_settings">
+    <h2 class="font-display text-lg font-bold">Opening Hours</h2>
+    <div class="space-y-2">
+      {% for day, info in settings_obj.opening_hours.items %}
+        <div class="grid grid-cols-4 items-center gap-3 text-sm">
+          <span class="capitalize font-medium">{{ day }}</span>
+          <input type="time" name="{{ day }}_open" value="{{ info.open }}" class="px-2.5 py-1.5 rounded-lg border border-cream-dark">
+          <input type="time" name="{{ day }}_close" value="{{ info.close }}" class="px-2.5 py-1.5 rounded-lg border border-cream-dark">
+          <label class="flex items-center gap-1.5 text-xs">
+            <input type="checkbox" name="{{ day }}_closed" {% if info.closed %}checked{% endif %}> Closed
+          </label>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4 pt-3 border-t border-cream-dark">
+      <div>
+        <label class="block text-xs font-semibold uppercase text-charcoal-muted mb-1">GST % (5% verify with CA)</label>
+        <input type="number" step="0.01" name="gst_percent" value="{{ settings_obj.gst_percent }}" class="w-full px-3 py-2 rounded-lg border border-cream-dark text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase text-charcoal-muted mb-1">Google Review Link</label>
+        <input type="url" name="google_review_url" value="{{ settings_obj.google_review_url }}" class="w-full px-3 py-2 rounded-lg border border-cream-dark text-sm">
+      </div>
+    </div>
+
+    <div class="space-y-3 pt-3 border-t border-cream-dark">
+      <h3 class="font-display text-base font-bold">Notification Templates ({name} {ref})</h3>
+      <div>
+        <label class="block text-xs font-semibold uppercase text-charcoal-muted mb-1">WhatsApp Template</label>
+        <textarea name="whatsapp_template" rows="2" class="w-full px-3 py-2 rounded-lg border border-cream-dark text-sm">{{ settings_obj.whatsapp_template }}</textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase text-charcoal-muted mb-1">SMS Template</label>
+        <textarea name="sms_template" rows="2" class="w-full px-3 py-2 rounded-lg border border-cream-dark text-sm">{{ settings_obj.sms_template }}</textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase text-charcoal-muted mb-1">Email Template</label>
+        <textarea name="email_template" rows="3" class="w-full px-3 py-2 rounded-lg border border-cream-dark text-sm">{{ settings_obj.email_template }}</textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="px-5 py-2.5 rounded-lg bg-leaf text-white text-sm font-semibold">Save Settings</button>
+  </form>
+
+  <!-- Holidays -->
+  <div class="bg-white rounded-2xl border border-cream-dark p-5 h-fit space-y-4">
+    <h2 class="font-display text-lg font-bold">Holidays</h2>
+    <form method="post" class="space-y-2">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_holiday">
+      <input type="date" name="holiday_date" required class="w-full px-3 py-2 rounded-lg border border-cream-dark text-sm">
+      <input type="text" name="holiday_reason" required placeholder="Reason (e.g. Diwali)" class="w-full px-3 py-2 rounded-lg border border-cream-dark text-sm">
+      <button type="submit" class="w-full py-2 rounded-lg bg-leaf text-white text-sm font-semibold">Add Holiday</button>
+    </form>
+    <ul class="divide-y divide-cream-dark text-sm">
+      {% for h in holidays %}
+        <li class="py-2 flex items-center justify-between gap-2">
+          <span>{{ h.date }} — {{ h.reason }}</span>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="remove_holiday">
+            <input type="hidden" name="holiday_id" value="{{ h.pk }}">
+            <button type="submit" class="text-xs text-terracotta-dark font-semibold underline">Remove</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

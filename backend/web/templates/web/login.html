@@ -1,0 +1,105 @@
+{% extends "web/base.html" %}
+{% block title %}Guest Login — Sproute Hub{% endblock %}
+{% block content %}
+<section class="max-w-md mx-auto px-4 py-12"
+  x-data="{
+    phone: '',
+    name: '',
+    otp: '',
+    step: 'phone',
+    loading: false,
+    error: '',
+    message: '',
+    async sendOtp() {
+      this.error = '';
+      this.message = '';
+      if (!/^[6-9]\d{9}$/.test(this.phone.trim())) {
+        this.error = 'Please enter a valid 10-digit Indian mobile number.';
+        return;
+      }
+      this.loading = true;
+      try {
+        const res = await fetch('/api/auth/otp/send/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: this.phone.trim() })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          this.error = data.message || 'Could not send OTP.';
+        } else {
+          this.step = 'otp';
+          this.message = data.message;
+        }
+      } catch (e) {
+        this.error = 'Network error. Please try again.';
+      } finally {
+        this.loading = false;
+      }
+    },
+    async verifyOtp() {
+      this.error = '';
+      if (!/^\d{6}$/.test(this.otp.trim())) {
+        this.error = 'Please enter the 6-digit OTP.';
+        return;
+      }
+      this.loading = true;
+      try {
+        const res = await fetch('/api/auth/otp/verify/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: this.phone.trim(), otp: this.otp.trim(), name: this.name.trim() })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          this.error = data.message || 'Invalid OTP.';
+        } else {
+          window.location.href = '/';
+        }
+      } catch (e) {
+        this.error = 'Network error. Please try again.';
+      } finally {
+        this.loading = false;
+      }
+    }
+  }">
+  <div class="bg-white rounded-2xl border border-cream-dark p-6 shadow-sm">
+    <h1 class="font-display text-2xl font-bold text-charcoal">Guest Login</h1>
+    <p class="text-sm text-charcoal-muted mt-1">Sign in quickly with your mobile number.</p>
+
+    <div x-show="error" x-text="error" class="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm"></div>
+    <div x-show="message" x-text="message" class="mt-4 p-3 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm"></div>
+
+    <div x-show="step === 'phone'" class="mt-5 space-y-4">
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide text-charcoal-muted mb-1">Your Name (optional)</label>
+        <input type="text" x-model="name" placeholder="Priya Patel" class="w-full px-3.5 py-2.5 rounded-lg border border-cream-dark focus:outline-none focus:border-leaf text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide text-charcoal-muted mb-1">Mobile Number</label>
+        <div class="flex">
+          <span class="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-cream-dark bg-cream text-sm font-medium text-charcoal">+91</span>
+          <input type="tel" maxlength="10" x-model="phone" placeholder="9876543210" class="w-full px-3.5 py-2.5 rounded-r-lg border border-cream-dark focus:outline-none focus:border-leaf text-sm">
+        </div>
+      </div>
+      <button type="button" @click="sendOtp()" :disabled="loading" class="w-full py-2.5 rounded-lg bg-leaf text-white font-semibold text-sm hover:bg-leaf-dark transition">
+        Send OTP
+      </button>
+    </div>
+
+    <div x-show="step === 'otp'" x-cloak class="mt-5 space-y-4">
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide text-charcoal-muted mb-1">6-Digit OTP</label>
+        <input type="text" maxlength="6" x-model="otp" placeholder="123456" class="w-full px-3.5 py-2.5 rounded-lg border border-cream-dark focus:outline-none focus:border-leaf text-center tracking-widest font-mono text-lg">
+      </div>
+      <button type="button" @click="verifyOtp()" :disabled="loading" class="w-full py-2.5 rounded-lg bg-leaf text-white font-semibold text-sm hover:bg-leaf-dark transition">
+        Verify
+      </button>
+      <div class="flex justify-between text-xs pt-1">
+        <button type="button" @click="step = 'phone'" class="text-charcoal-muted underline">Change number</button>
+        <button type="button" @click="sendOtp()" class="text-leaf font-semibold underline">Resend OTP</button>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

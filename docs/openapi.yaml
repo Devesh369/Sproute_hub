@@ -1,0 +1,89 @@
+openapi: 3.0.3
+info:
+  title: Sproute Hub API
+  version: 1.0.0
+  description: Public Menu, Settings, and Guest OTP Auth API for Sproute Hub Cafe Management System.
+servers:
+  - url: http://localhost:8000
+    description: Local Development
+  - url: https://staging.sproutecafe.com
+    description: Staging
+paths:
+  /api/health/:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service and database are healthy
+  /api/auth/otp/send/:
+    post:
+      summary: Send 6-digit OTP to Indian mobile number (rate limited to 3 per 10 min)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone:
+                  type: string
+                  example: "9876543210"
+      responses:
+        "200":
+          description: OTP sent
+        "400":
+          description: Invalid phone
+        "429":
+          description: Rate limit exceeded (4th OTP blocked)
+  /api/auth/otp/verify/:
+    post:
+      summary: Verify 6-digit OTP and set session cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, otp]
+              properties:
+                phone:
+                  type: string
+                  example: "9876543210"
+                otp:
+                  type: string
+                  example: "123456"
+                name:
+                  type: string
+                  example: "Priya Guest"
+      responses:
+        "200":
+          description: Verified and session cookie issued
+        "400":
+          description: Wrong or expired OTP
+  /api/menu/:
+    get:
+      summary: Full active menu with categories, items, variants, addons, and diet tags (cached)
+      responses:
+        "200":
+          description: Menu JSON payload (X-Cache HIT/MISS header)
+  /api/menu/items/{slug}/:
+    get:
+      summary: Single menu item detail by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Item detail JSON
+        "404":
+          description: Item not found
+  /api/settings/public/:
+    get:
+      summary: Public cafe settings (opening hours, holidays, contact, FSSAI, GST)
+      responses:
+        "200":
+          description: Public settings JSON

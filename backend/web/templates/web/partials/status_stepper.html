@@ -1,0 +1,16 @@
+<div class="flex items-center justify-between gap-2 w-full">
+  {% for step in steps %}
+    <div class="flex-1 flex items-center gap-2">
+      <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold
+        {% if forloop.counter <= active_step|default:2 %}bg-leaf text-white{% else %}bg-cream-dark text-charcoal-muted{% endif %}">
+        {{ forloop.counter }}
+      </div>
+      <span class="text-xs font-medium {% if forloop.counter <= active_step|default:2 %}text-charcoal{% else %}text-charcoal-muted{% endif %}">
+        {{ step }}
+      </span>
+      {% if not forloop.last %}
+        <div class="flex-1 h-0.5 {% if forloop.counter < active_step|default:2 %}bg-leaf{% else %}bg-cream-dark{% endif %}"></div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>

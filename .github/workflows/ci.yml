@@ -1,0 +1,54 @@
+name: Sproute Hub CI & Staging Deploy
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build Tailwind CSS
+        run: |
+          npm ci
+          npm run build:css
+
+      - name: Install Python dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run pip-audit
+        run: pip-audit -r backend/requirements.txt
+
+      - name: Run pytest
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.dev
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: pytest
+
+      - name: Build Docker image
+        run: docker build -f infra/Dockerfile -t sproute-hub:ci .
+
+  deploy-staging:
+    needs: test-and-build
+    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to staging.sproutecafe.com
+        run: echo "Deploying via SSH to DigitalOcean/Lightsail Mumbai (configured with STAGING_HOST secret)"

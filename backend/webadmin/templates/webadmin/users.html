@@ -1,0 +1,107 @@
+{% extends "webadmin/base.html" %}
+{% block header_title %}Users Management{% endblock %}
+{% block content %}
+<div class="grid lg:grid-cols-3 gap-6">
+  <!-- Create / Update Form -->
+  <div class="bg-white rounded-2xl border border-cream-dark p-5 h-fit">
+    <h2 class="font-display text-lg font-bold mb-4">{% if edit_user %}Edit User{% else %}Add User{% endif %}</h2>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="{% if edit_user %}update{% else %}create{% endif %}">
+      {% if edit_user %}<input type="hidden" name="user_id" value="{{ edit_user.pk }}">{% endif %}
+
+      <div>
+        <label class="block text-xs font-semibold uppercase text-charcoal-muted mb-1">Name</label>
+        <input type="text" name="name" required value="{{ edit_user.name|default:'' }}" class="w-full px-3 py-2 rounded-lg border border-cream-dark text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase text-charcoal-muted mb-1">Email</label>
+        <input type="email" name="email" value="{{ edit_user.email|default:'' }}" class="w-full px-3 py-2 rounded-lg border border-cream-dark text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase text-charcoal-muted mb-1">Phone</label>
+        <input type="text" name="phone" required value="{{ edit_user.phone|default:'' }}" class="w-full px-3 py-2 rounded-lg border border-cream-dark text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase text-charcoal-muted mb-1">Role</label>
+        <select name="role" class="w-full px-3 py-2 rounded-lg border border-cream-dark text-sm bg-white">
+          {% for val, label in roles %}
+            <option value="{{ val }}" {% if edit_user and edit_user.role == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <label class="flex items-center gap-2 text-sm pt-1">
+        <input type="checkbox" name="is_active" {% if not edit_user or edit_user.is_active %}checked{% endif %}>
+        <span>Active</span>
+      </label>
+
+      <div class="flex gap-2 pt-2">
+        <button type="submit" class="px-4 py-2 rounded-lg bg-leaf text-white text-sm font-semibold">
+          {% if edit_user %}Update{% else %}Save{% endif %}
+        </button>
+        {% if edit_user %}
+          <a href="{% url 'webadmin:users' %}" class="px-4 py-2 rounded-lg border border-cream-dark text-sm">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- Users Table -->
+  <div class="lg:col-span-2 bg-white rounded-2xl border border-cream-dark p-5 space-y-4">
+    <form method="get" class="flex flex-wrap gap-2 justify-between">
+      <div class="flex gap-2">
+        <input type="search" name="q" value="{{ search }}" placeholder="Search name, phone, email" class="px-3 py-1.5 rounded-lg border border-cream-dark text-sm">
+        <select name="role" class="px-3 py-1.5 rounded-lg border border-cream-dark text-sm bg-white">
+          <option value="">All Roles</option>
+          {% for val, label in roles %}
+            <option value="{{ val }}" {% if role_filter == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="px-3 py-1.5 rounded-lg bg-leaf text-white text-sm font-semibold">Filter</button>
+      </div>
+      <a href="?export=csv&q={{ search }}&role={{ role_filter }}" class="px-3 py-1.5 rounded-lg border border-leaf text-leaf text-sm font-semibold">Export CSV</a>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="border-b border-cream-dark text-xs uppercase text-charcoal-muted">
+          <tr><th class="py-2">Name</th><th class="py-2">Phone</th><th class="py-2">Role</th><th class="py-2">Status</th><th class="py-2 text-right">Actions</th></tr>
+        </thead>
+        <tbody class="divide-y divide-cream-dark">
+          {% for u in page_obj %}
+            <tr>
+              <td class="py-2.5 font-medium">{{ u.name|default:"—" }}<br><span class="text-xs text-charcoal-muted">{{ u.email|default:"" }}</span></td>
+              <td class="py-2.5">{{ u.phone }}</td>
+              <td class="py-2.5">{{ u.get_role_display }}</td>
+              <td class="py-2.5">
+                {% if u.is_active %}
+                  <span class="px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-800">Active</span>
+                {% else %}
+                  <span class="px-2 py-0.5 rounded-full text-xs bg-red-100 text-red-800">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="py-2.5 text-right space-x-2">
+                <a href="?edit={{ u.pk }}" class="text-xs font-semibold text-leaf underline">Edit</a>
+                <form id="del-user-{{ u.pk }}" method="post" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="user_id" value="{{ u.pk }}">
+                  <button type="button" @click="confirmMessage = 'Are you sure you want to deactivate {{ u.name|default:u.phone|escapejs }}?'; confirmFormId = 'del-user-{{ u.pk }}'; confirmOpen = true" class="text-xs font-semibold text-terracotta-dark underline">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex justify-between items-center text-xs text-charcoal-muted pt-2">
+      <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      <div class="flex gap-2">
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ search }}&role={{ role_filter }}" class="px-2.5 py-1 rounded border border-cream-dark">Prev</a>{% endif %}
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ search }}&role={{ role_filter }}" class="px-2.5 py-1 rounded border border-cream-dark">Next</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

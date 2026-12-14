@@ -1,0 +1,51 @@
+{% extends "web/base.html" %}
+{% block title %}Style Guide — Sproute Hub{% endblock %}
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 py-10 space-y-12">
+  <div>
+    <h1 class="font-display text-3xl md:text-4xl font-bold text-charcoal">Sproute Hub Design System</h1>
+    <p class="text-charcoal-muted mt-2">Colors, typography, and UI partials verified for 360px mobile &amp; desktop with 4.5:1+ contrast.</p>
+  </div>
+
+  <div>
+    <h2 class="font-display text-xl font-bold mb-4">Brand Palette</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+      <div class="rounded-xl p-4 bg-leaf text-white font-semibold">Leaf Green<br><span class="text-xs opacity-90">#2D5A27</span></div>
+      <div class="rounded-xl p-4 bg-cream border border-cream-dark text-charcoal font-semibold">Cream<br><span class="text-xs opacity-80">#FAF7F2</span></div>
+      <div class="rounded-xl p-4 bg-terracotta-dark text-white font-semibold">Terracotta<br><span class="text-xs opacity-90">#A34522</span></div>
+      <div class="rounded-xl p-4 bg-charcoal text-white font-semibold">Charcoal<br><span class="text-xs opacity-90">#1F2421</span></div>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="font-display text-xl font-bold mb-4">Typography (Fraunces + Inter)</h2>
+    <div class="bg-white p-6 rounded-2xl border border-cream-dark space-y-2">
+      <p class="font-display text-3xl font-bold text-charcoal">Fraunces Display Heading</p>
+      <p class="font-sans text-base text-charcoal-muted">Inter body copy for clean legibility across menus, reservations, and checkout.</p>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-8">
+    <div>
+      <h2 class="font-display text-xl font-bold mb-4">Dish Card &amp; Diet Chips</h2>
+      {% include "web/partials/dish_card.html" with title="Avocado & Sprout Nourish Bowl" subtitle="એવોકાડો અને ફણગાવેલા કઠોળ બાઉલ" price="340" description="Quinoa, sprouted moong, charred corn, avocado, and herb tahini dressing." tags=sample_tags %}
+    </div>
+    <div>
+      <h2 class="font-display text-xl font-bold mb-4">Event Card</h2>
+      {% include "web/partials/event_card.html" %}
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    <h2 class="font-display text-xl font-bold">Slot Picker</h2>
+    {% include "web/partials/slot_picker.html" with slots=sample_slots %}
+  </div>
+
+  <div class="space-y-4">
+    <h2 class="font-display text-xl font-bold">Status Stepper</h2>
+    <div class="bg-white p-5 rounded-2xl border border-cream-dark">
+      {% include "web/partials/status_stepper.html" with steps=sample_slots|slice:":4" active_step=2 %}
+    </div>
+  </div>
+</section>
+{% endblock %}

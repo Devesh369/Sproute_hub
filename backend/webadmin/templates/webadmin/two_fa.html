@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2FA Verification — Sproute Hub</title>
+  <link rel="stylesheet" href="{% static 'web/css/tailwind.css' %}">
+</head>
+<body class="bg-cream text-charcoal min-h-screen flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-cream-dark p-6 max-w-sm w-full shadow-sm">
+    <h1 class="font-display text-2xl font-bold text-charcoal">Two-Factor Authentication</h1>
+    <p class="text-xs text-charcoal-muted mt-1">Enter the 6-digit code from your authenticator app.</p>
+
+    {% if messages %}
+      <div class="mt-4 space-y-2">
+        {% for message in messages %}
+          <div class="p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="mt-5 space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wide text-charcoal-muted mb-1">Authenticator Code</label>
+        <input type="text" name="code" maxlength="6" required placeholder="123456" class="w-full px-3.5 py-2.5 rounded-lg border border-cream-dark text-center tracking-widest font-mono text-lg">
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-lg bg-leaf text-white font-semibold text-sm hover:bg-leaf-dark transition">Verify</button>
+    </form>
+  </div>
+</body>
+</html>

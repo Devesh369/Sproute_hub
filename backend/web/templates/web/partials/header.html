@@ -1,0 +1,47 @@
+<header x-data="{ open: false }" class="bg-cream/95 backdrop-blur border-b border-cream-dark sticky top-0 z-40">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+    <a href="{% url 'web:home' %}" class="flex items-center gap-2 text-leaf font-display font-bold text-xl tracking-tight">
+      <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-leaf text-white text-sm">SH</span>
+      <span>Sproute Hub</span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-charcoal">
+      <a href="{% url 'web:menu' %}" class="hover:text-leaf transition">Menu</a>
+      <a href="{% url 'web:about' %}" class="hover:text-leaf transition">About</a>
+      <a href="{% url 'web:gallery' %}" class="hover:text-leaf transition">Gallery</a>
+      <a href="{% url 'web:contact' %}" class="hover:text-leaf transition">Contact</a>
+      <a href="{% url 'web:style_guide' %}" class="hover:text-leaf transition">Style Guide</a>
+    </nav>
+
+    <div class="hidden md:flex items-center gap-3">
+      {% if request.user.is_authenticated %}
+        <span class="text-sm font-medium text-charcoal px-2">Hi, {{ request.user.name|default:request.user.phone }}</span>
+        <a href="{% url 'web:logout' %}" class="text-xs font-medium text-charcoal-muted underline hover:text-charcoal">Logout</a>
+      {% else %}
+        <a href="{% url 'web:login' %}" class="text-sm font-medium text-leaf hover:underline">Guest Login</a>
+      {% endif %}
+      <a href="{% url 'web:contact' %}#book" class="px-4 py-2 rounded-lg border border-leaf text-leaf text-sm font-semibold hover:bg-leaf hover:text-white transition">Book a table</a>
+      <a href="{% url 'web:menu' %}" class="px-4 py-2 rounded-lg bg-leaf text-white text-sm font-semibold hover:bg-leaf-dark transition">Order for pickup</a>
+    </div>
+
+    <button @click="open = !open" type="button" class="md:hidden p-2 rounded-lg border border-cream-dark text-charcoal" aria-label="Toggle Menu">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+
+  <div x-show="open" x-cloak class="md:hidden border-t border-cream-dark bg-cream px-4 py-3 space-y-2">
+    <a href="{% url 'web:menu' %}" class="block py-1.5 text-sm font-medium">Menu</a>
+    <a href="{% url 'web:about' %}" class="block py-1.5 text-sm font-medium">About</a>
+    <a href="{% url 'web:gallery' %}" class="block py-1.5 text-sm font-medium">Gallery</a>
+    <a href="{% url 'web:contact' %}" class="block py-1.5 text-sm font-medium">Contact</a>
+    <a href="{% url 'web:style_guide' %}" class="block py-1.5 text-sm font-medium">Style Guide</a>
+    {% if request.user.is_authenticated %}
+      <div class="pt-2 border-t border-cream-dark flex items-center justify-between text-sm">
+        <span class="font-semibold">{{ request.user.name|default:request.user.phone }}</span>
+        <a href="{% url 'web:logout' %}" class="text-terracotta-dark font-medium">Logout</a>
+      </div>
+    {% else %}
+      <a href="{% url 'web:login' %}" class="block py-1.5 text-sm font-semibold text-leaf">Guest Login (OTP)</a>
+    {% endif %}
+  </div>
+</header>

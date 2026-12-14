@@ -1,0 +1,11 @@
+{
+  "name": "sproute-hub",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./backend/web/static/web/css/input.css -o ./backend/web/static/web/css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.15"
+  }
+}

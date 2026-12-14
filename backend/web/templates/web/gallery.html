@@ -1,0 +1,38 @@
+{% extends "web/base.html" %}
+{% block title %}Gallery — Sproute Hub{% endblock %}
+{% block content %}
+<section x-data="{ lightboxOpen: false, activeImg: '', activeCaption: '' }" class="max-w-6xl mx-auto px-4 py-10">
+  <h1 class="font-display text-3xl md:text-4xl font-bold text-charcoal mb-2">Gallery</h1>
+  <p class="text-charcoal-muted mb-8">Moments from our courtyard, pour-over bar, and seasonal kitchen.</p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for item in items %}
+      <button type="button"
+              @click="lightboxOpen = true; activeImg = '{{ item.image_url }}'; activeCaption = '{{ item.caption|escapejs }}'"
+              class="group text-left bg-white rounded-2xl border border-cream-dark overflow-hidden shadow-sm hover:shadow-md transition">
+        <div class="relative h-60 overflow-hidden">
+          <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+          {% if item.media_type == 'reel' %}
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-charcoal/80 text-white text-xs font-semibold">Reel</span>
+          {% endif %}
+        </div>
+        <div class="p-4">
+          <h3 class="font-display font-semibold text-charcoal">{{ item.title }}</h3>
+          {% if item.caption %}<p class="text-xs text-charcoal-muted mt-1">{{ item.caption }}</p>{% endif %}
+        </div>
+      </button>
+    {% endfor %}
+  </div>
+
+  <div x-show="lightboxOpen" x-cloak @keydown.escape.window="lightboxOpen = false"
+       class="fixed inset-0 z-50 bg-charcoal/90 flex items-center justify-center p-4">
+    <div class="max-w-3xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
+      <img :src="activeImg" alt="Gallery Preview" class="w-full max-h-[75vh] object-contain bg-black">
+      <div class="p-4 flex items-center justify-between">
+        <p class="text-sm text-charcoal" x-text="activeCaption"></p>
+        <button @click="lightboxOpen = false" type="button" class="px-4 py-1.5 rounded-lg bg-charcoal text-white text-xs font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

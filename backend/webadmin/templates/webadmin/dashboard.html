@@ -1,0 +1,18 @@
+{% extends "webadmin/base.html" %}
+{% block header_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="grid sm:grid-cols-3 gap-5">
+  <div class="bg-white rounded-2xl border border-cream-dark p-5">
+    <p class="text-xs font-semibold uppercase tracking-wide text-charcoal-muted">Total Users</p>
+    <p class="font-display text-3xl font-bold text-leaf mt-2">{{ user_count }}</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-cream-dark p-5">
+    <p class="text-xs font-semibold uppercase tracking-wide text-charcoal-muted">Menu Categories</p>
+    <p class="font-display text-3xl font-bold text-leaf mt-2">{{ category_count }}</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-cream-dark p-5">
+    <p class="text-xs font-semibold uppercase tracking-wide text-charcoal-muted">Audit Events</p>
+    <p class="font-display text-3xl font-bold text-leaf mt-2">{{ audit_count }}</p>
+  </div>
+</div>
+{% endblock %}

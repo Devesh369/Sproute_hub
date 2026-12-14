@@ -1,0 +1,10 @@
+<div x-data="{ selected: '{{ selected_slot|default:slots.0 }}' }" class="flex gap-2 overflow-x-auto py-2">
+  {% for slot in slots %}
+    <button type="button"
+            @click="selected = '{{ slot }}'"
+            :class="selected === '{{ slot }}' ? 'bg-leaf text-white border-leaf' : 'bg-white text-charcoal border-cream-dark hover:border-leaf'"
+            class="px-3.5 py-2 rounded-full border text-xs font-semibold whitespace-nowrap transition">
+      {{ slot }}
+    </button>
+  {% endfor %}
+</div>
